@@ -170,9 +170,9 @@
       cut(box(0, 0, 46, 58), "#9A6238", { depth: 1.2, amp: .7, seed: 8 }) +
       cut(box(4, 6, 38, 48), INK.cream, { depth: .4, amp: .5, seed: 9 }) +
       cut(box(13, -4, 20, 10), INK.gold, { depth: .5, amp: .5, seed: 10 }) +
-      `<g font-family="Fredoka,sans-serif" text-anchor="middle" fill="${INK.navy}" font-weight="700"><text x="23" y="17" font-size="6.6">ALLOWED</text><text x="23" y="24.5" font-size="6.6">AGES:</text><text x="23" y="43" font-size="19" fill="${INK.coral}">33</text></g>` +
+      `<g font-family="Fredoka,sans-serif" text-anchor="middle" fill="${INK.navy}" font-weight="700"><text x="23" y="17" font-size="6.6">ALLOWED</text><text x="23" y="24.5" font-size="6.6">AGES:</text><text x="25" y="43" font-size="18" fill="${INK.coral}">33</text></g>` +
       `<path d="M10 49 L36 48" stroke="${INK.sky}" stroke-width="2.4" stroke-linecap="round"/></g>` +
-      `<circle cx="121" cy="84" r="8.5" fill="${INK.navy}" opacity=".18"/><circle cx="121" cy="82" r="8" fill="${INK.coral}"/></g>`;
+      `<circle cx="117" cy="86" r="9" fill="${INK.navy}" opacity=".18"/><circle cx="117" cy="84" r="8" fill="${INK.coral}" stroke="${INK.cream}" stroke-width="2.5"/></g>`;
     return svg(190, 172,
       `<g transform="translate(8 22)"><ellipse cx="68" cy="146" rx="62" ry="5" fill="#0B1428" opacity=".35"/>` +
       `<g class="legs">${limb("M44 104 L42 138", 9, INK.navyLt)}${limb("M92 104 L95 138", 9, INK.navyLt)}` +
@@ -342,7 +342,7 @@
       svg(100, 120, `<path d="${toPath(snip(box(12, 8, 76, 104), .9, i * 4 + side + 2), true)}" fill="#fff" opacity=".16"/>` +
         win + eyes +
         `<path d="${toPath(snip(box(24, 78, 52, 26), .9, i + side + 8), true)}" fill="#0D1730" opacity=".16"/>` +
-        `<circle cx="${knobX}" cy="72" r="5.4" fill="#0D1730" opacity=".25"/><circle cx="${knobX}" cy="70" r="5" fill="${INK.cream}"/>`, "leaf-art", 'preserveAspectRatio="xMidYMid meet"') + `</div>`;
+        `<g class="knob"><circle cx="${knobX}" cy="72" r="5.4" fill="#0D1730" opacity=".25"/><circle cx="${knobX}" cy="70" r="5" fill="${INK.cream}"/></g>`, "leaf-art", 'preserveAspectRatio="xMidYMid meet"') + `</div>`;
   }
 
   const doors = C.videos.map((v, i) => ({ v, i, opensAt: instantOf(v.unlock_date, C.unlock_hour), state: "", media: "", el: null, video: null }));
@@ -356,8 +356,8 @@
       const night = i === 9 ? Array.from({ length: 26 }, () => `<i class="tw" style="left:${f1(r() * 98)}%;top:${f1(6 + r() * 90)}%;animation-delay:-${f1(r() * 5)}s"></i>`).join("") : "";
       return `<li class="stop" id="stop-${v.n}" style="--band:${BANDS[i % 10]}">` +
         `<div class="edge" aria-hidden="true">${svg(400, 60, SHADOW.map(([y, w, o]) => `<path d="${edge}" transform="translate(0 ${-f1(y * .9)})" stroke="#14203A" stroke-width="${w}" opacity="${o}"/>`).join(""), "", 'preserveAspectRatio="none"')}<div style="clip-path:${clip}"></div></div>` + night +
-        `<article class="house" style="--wall:${WALLS[i % 10]};--on-wall:${DARK_INK[WALLS[i % 10]] || "#fff"};--tilt:${i % 2 ? .5 : -.5}deg" aria-labelledby="title-${v.n}">` +
-        `<div class="ray-wrap" aria-hidden="true">${rays}</div>` +
+        `<div class="sun" aria-hidden="true" style="clip-path:${clip}"><div class="ray-wrap">${rays}</div></div>` +
+        `<article class="house${DARK_INK[WALLS[i % 10]] ? " ink" : ""}" style="--wall:${WALLS[i % 10]};--on-wall:${DARK_INK[WALLS[i % 10]] || "#fff"};--tilt:${i % 2 ? .5 : -.5}deg" aria-labelledby="title-${v.n}">` +
         `<div class="top">${roof(ROOFS[i % 10], WALLS[i % 10], LEAVES[i % 10], i * 13 + 5)}${word(v.number_label, NUMS[i % 10], { seed: i * 11 + 2 })}<span class="pennant" aria-hidden="true"></span><span class="badge">${goldStar}<span class="sr">Watched</span></span></div>` +
         `<div class="sheet wall"><div class="cutout" style="clip-path:${rough(i + 3, 2.4)}"></div>` +
         `<h3 id="title-${v.n}"><span class="sr">${v.number_label === "♥" ? "Heart" : v.number_label}: </span>${v.title}</h3>` +
@@ -393,7 +393,7 @@
       front.innerHTML = `<button class="knock" type="button">${padlock}<span class="sign"></span></button>`;
       d.sign = front.querySelector(".sign");
       const b = front.querySelector("button");
-      b.setAttribute("aria-label", `${name}. Locked until ${weekday(d.v.unlock_date)} at 6 AM Pacific. Knock.`);
+      b.setAttribute("aria-label", `${name.replace(/\.$/, "")}. Locked until ${weekday(d.v.unlock_date)} at 6 AM Pacific. Knock.`);
       b.addEventListener("click", () => { jolt(el.querySelector(".doorway")); say(nextLockedLine(d)); });
     } else if (state === "code") {
       buildKeypad(d, front);
@@ -405,6 +405,7 @@
     } else if (state === "ready") {
       buildPoster(d, inside);
     }
+    if (state === "ready") inside.addEventListener("focusin", () => el.classList.add("open"), { once: true });
     if (state === "missing" || state === "ready") watchForOpen(d);
     else el.classList.remove("open");
   }
@@ -452,6 +453,7 @@
       `<span class="drawn" aria-hidden="true">${word(d.v.number_label, NUMS[d.i % 10], { seed: d.i + 70 })}</span>${playIcon}<span class="hint"></span></button>`;
     const b = inside.querySelector("button");
     b.querySelector(".hint").textContent = note || "Tap to play";
+    b.classList.toggle("again", !!note);
     const img = new Image();
     img.alt = ""; img.decoding = "async"; img.className = "poster-img";
     img.onload = () => { b.querySelector(".drawn").after(img); b.classList.add("has-img"); };
@@ -487,9 +489,9 @@
   function buildKeypad(d, front) {
     const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "ok"];
     front.innerHTML = `<div class="sheet keypad" role="group" aria-label="Keypad"><div class="cutout" style="clip-path:${rough(d.i + 60, 2)}"></div>` +
-      `<p class="ask">Enter the code from your last gift</p><p class="display"><span class="typed"></span></p><div class="keys">` +
+      `<p class="ask">Enter the code from your last gift</p><p class="display"><span class="typed" aria-live="polite"></span></p><div class="keys">` +
       keys.map((k, i) => `<button type="button" data-k="${k}" style="--r:${f1(((i * 37) % 7 - 3) * .5)}deg" ${k === "back" ? 'aria-label="Delete"' : ""}>${k === "back" ? "&larr;" : k === "ok" ? "OK" : k}</button>`).join("") + `</div></div>`;
-    let typed = "";
+    let typed = "", byKeyboard = false;
     const pad = front.querySelector(".keypad"), out = front.querySelector(".typed"), disp = front.querySelector(".display");
     const show = () => { out.textContent = typed; disp.classList.toggle("empty", !typed); };
     const press = (k) => {
@@ -501,7 +503,10 @@
     show();
     pad.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) press(b.dataset.k); });
     pad.addEventListener("keydown", (e) => {
-      if (/^\d$/.test(e.key)) { press(e.key); e.preventDefault(); }
+      if (/^\d$/.test(e.key)) { press(e.key); byKeyboard = true; e.preventDefault(); }
+      else if (e.key === "Tab") byKeyboard = false;
+      // after typing digits, Enter means OK, not "press the focused key again"
+      else if (e.key === "Enter" && byKeyboard && typed) { press("ok"); e.preventDefault(); }
       else if (e.key === "Backspace") { press("back"); e.preventDefault(); }
     });
   }
@@ -511,8 +516,8 @@
       say("...Fine. You may enter.");
       confetti();
       refresh(); greet();
-      const el = d.el.querySelector(".inside"); if (el) { d.el.tabIndex = -1; d.el.focus({ preventScroll: true }); }
-      scrollToDoor(doors.find((x) => x.v.needs_code), 900);
+      d.el.tabIndex = -1; d.el.focus({ preventScroll: true });
+      scrollToDoor(doors.find((x) => x.v.needs_code), 0, true);
     } else {
       jolt(pad);
       if (typed === "33") say("Nice try. You know what you did.", "shake"); else say("Nope.");
@@ -610,8 +615,9 @@
     }
     const s = Math.ceil(left / 1000), vals = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
     box.querySelectorAll("b").forEach((b, i) => setText(b, String(vals[i]).padStart(i ? 2 : 1, "0")));
+    box.querySelector(".tile").hidden = !vals[0]; // no "0 days" on the last night
   }
-  let stamp = "";
+  let stamp = "", openCount = -1;
   function refresh() {
     const now = Date.now();
     doors.forEach((d) => {
@@ -623,12 +629,15 @@
     const key = [preview, memory.code, todayInZone(), doors.filter((d) => preview || now >= d.opensAt).length].join();
     if (key !== stamp) {
       stamp = key;
+      const count = doors.filter((d) => now >= d.opensAt).length;
+      if (!preview && openCount >= 0 && count > openCount) say("Did you hear that? A door just opened. I'm against it.");
+      openCount = count;
       drawScene(new Set(doors.filter((d) => preview || now >= d.opensAt).map((d) => d.v.n)));
       newest = null; paintBadges(); greet();
     }
   }
 
-  function scrollToDoor(d, delay) {
+  function scrollToDoor(d, delay, jump) {
     if (!d) return;
     let touched = false;
     const cancel = () => { touched = true; };
@@ -638,7 +647,7 @@
       evs.forEach((e) => removeEventListener(e, cancel));
       if (touched) return;
       const top = d.el.querySelector(".house").getBoundingClientRect().top + scrollY - 26;
-      window.scrollTo({ top, behavior: calm.matches ? "auto" : "smooth" });
+      window.scrollTo({ top, behavior: jump || calm.matches ? "auto" : "smooth" });
     }, delay);
   }
 
