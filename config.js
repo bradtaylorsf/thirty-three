@@ -74,7 +74,7 @@ window.CONFIG = {
       poster: "posters/finale-d3znhmyw.jpg",
     },
     {
-      n: 9, number_label: "♥", title: "From Brad",
+      n: 9, number_label: "♥", title: "From Bradley",
       teaser: "No riddle on this one.",
       unlock_date: "2026-12-19", needs_code: true,
       file: "videos/from-brad-rmbnk9jc.mp4",
