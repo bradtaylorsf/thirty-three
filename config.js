@@ -14,14 +14,14 @@ window.CONFIG = {
       n: 0, number_label: "33", title: "33 Holds the Door",
       teaser: "A very small bouncer would like to see some ID.",
       unlock_date: "2026-12-13", needs_code: false,
-      file: "videos/33-cs29686u.mp4",
+      file: "videos/33-a799305a.mp4",
       poster: "posters/33-cs29686u.jpg",
     },
     {
       n: 1, number_label: "34", title: "34 Knocks",
       teaser: "Someone is knocking. They seem nervous. They should be.",
       unlock_date: "2026-12-13", needs_code: false,
-      file: "videos/34-nahu4cq6.mp4",
+      file: "videos/34-109a1fdd.mp4",
       poster: "posters/34-nahu4cq6.jpg",
     },
     {
