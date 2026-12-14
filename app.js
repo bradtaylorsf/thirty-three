@@ -345,10 +345,10 @@
         `<g class="knob"><circle cx="${knobX}" cy="72" r="5.4" fill="#0D1730" opacity=".25"/><circle cx="${knobX}" cy="70" r="5" fill="${INK.cream}"/></g>`, "leaf-art", 'preserveAspectRatio="xMidYMid meet"') + `</div>`;
   }
 
-  const doors = C.videos.map((v, i) => ({ v, i, opensAt: instantOf(v.unlock_date, C.unlock_hour), state: "", media: "", el: null, video: null }));
+  const doors = C.videos.map((v, i) => ({ v, i, held: !!C.held && (C.held_doors || []).includes(v.n), opensAt: !!C.held && (C.held_doors || []).includes(v.n) ? Infinity : instantOf(v.unlock_date, C.unlock_hour), state: "", media: "", el: null, video: null }));
 
   function buildStreet() {
-    $("street").innerHTML = doors.map(({ v, i }) => {
+    $("street").innerHTML = doors.map(({ v, i, held }) => {
       const r = rng(i + 40), seg = 9, pts = [];
       for (let k = 0; k <= seg; k++) pts.push([k * 400 / seg, 16 + Math.sin(k * 1.3 + i * 2) * 8 + r() * 4]);
       const edge = toPath([...pts, [400, 60], [0, 60]], true);
@@ -361,7 +361,7 @@
         `<div class="top">${roof(ROOFS[i % 10], WALLS[i % 10], LEAVES[i % 10], i * 13 + 5)}${word(v.number_label, NUMS[i % 10], { seed: i * 11 + 2 })}<span class="pennant" aria-hidden="true"></span><span class="badge">${goldStar}<span class="sr">Watched</span></span></div>` +
         `<div class="sheet wall"><div class="cutout" style="clip-path:${rough(i + 3, 2.4)}"></div>` +
         `<h3 id="title-${v.n}"><span class="sr">${v.number_label === "♥" ? "Heart" : v.number_label}: </span>${v.title}</h3>` +
-        `<p class="date">${dateWords(v.unlock_date, { weekday: "long", month: "short", day: "numeric" })}</p>` +
+        `<p class="date">${held ? C.hold_date : dateWords(v.unlock_date, { weekday: "long", month: "short", day: "numeric" })}</p>` +
         `<div class="doorway"><div class="inside"></div><div class="leaves">${leafArt(0, i, LEAVES[i % 10])}${leafArt(1, i, LEAVES[i % 10])}</div><div class="front"></div></div>` +
         `<div class="sheet mat"><div class="cutout" style="clip-path:${rough(i + 23, 2)}"></div><p>${v.teaser}</p></div>` +
         `</div><div class="prop-spot ${i % 2 ? "l" : "r"}" aria-hidden="true">${PROPS[i % 5]}</div></article></li>`;
@@ -391,8 +391,14 @@
 
     if (state === "locked") {
       front.innerHTML = `<button class="knock" type="button">${padlock}<span class="sign"></span></button>`;
-      d.sign = front.querySelector(".sign");
       const b = front.querySelector("button");
+      if (d.held) {
+        front.querySelector(".sign").textContent = C.hold_sign;
+        b.setAttribute("aria-label", `${name.replace(/\.$/, "")}. Opens ${C.hold_sign}. Knock.`);
+        b.addEventListener("click", () => { jolt(el.querySelector(".doorway")); say(C.hold_lines[heldTurn++ % C.hold_lines.length]); });
+        return el.classList.remove("open");
+      }
+      d.sign = front.querySelector(".sign");
       b.setAttribute("aria-label", `${name.replace(/\.$/, "")}. Locked until ${weekday(d.v.unlock_date)} at 6 AM Pacific. Knock.`);
       b.addEventListener("click", () => { jolt(el.querySelector(".doorway")); say(nextLockedLine(d)); });
     } else if (state === "code") {
@@ -554,7 +560,7 @@
   /* ------------------------------------------------------------------ *
    * 33 talks
    * ------------------------------------------------------------------ */
-  let toastTimer, lockedTurn = 0, helloTurn = 0;
+  let toastTimer, lockedTurn = 0, heldTurn = 0, helloTurn = 0;
   function say(text, mood) {
     const t = $("toast");
     $("toast-text").textContent = text; $("live").textContent = ""; setTimeout(() => { $("live").textContent = text; }, 30);
@@ -570,7 +576,7 @@
   }
   function greet() {
     const now = Date.now(), first = doors[0], today = todayInZone();
-    const last = doors.reduce((a, b) => (b.opensAt > a.opensAt ? b : a));
+    const last = doors.filter((d) => !d.held).reduce((a, b) => (b.opensAt > a.opensAt ? b : a));
     const openDays = doors.filter((d) => now >= d.opensAt);
     let line;
     if (preview) line = "Oh. It's you. Go on, inspect the place.";
@@ -579,7 +585,8 @@
     else if (now < last.opensAt) {
       const newest = openDays[openDays.length - 1];
       line = newest.v.unlock_date === today ? `${newest.v.number_label} is at the door. I have concerns.` : "Nobody new until 6:00 AM. I need my beauty sleep.";
-    } else if (!memory.code) line = today === last.v.unlock_date ? "It's 40. Act natural." : "The list is full. Two doors still want a code.";
+    } else if (doors.some((d) => d.held)) line = last.v.unlock_date === today ? `${last.v.number_label} is at the door. I have concerns.` : "That's everyone I know about. The rest comes with Bradley.";
+    else if (!memory.code) line = today === last.v.unlock_date ? "It's 40. Act natural." : "The list is full. Two doors still want a code.";
     else line = "Everybody's in. You're still 33 to me.";
     $("greeting").textContent = line;
   }
@@ -635,6 +642,27 @@
       drawScene(new Set(doors.filter((d) => preview || now >= d.opensAt).map((d) => d.v.n)));
       newest = null; paintBadges(); greet();
     }
+  }
+
+  /** The birthday song: a paper record that spins while it plays. */
+  function buildSong() {
+    const s = C.song, box = $("song");
+    if (!s) return;
+    const disc = Array.from({ length: 4 }, (_, i) => `<circle cx="60" cy="60" r="${52 - i * 7}" fill="none" stroke="#3A4C74" stroke-width="1.4"/>`).join("");
+    box.innerHTML = `<div class="sheet song-card"><div class="cutout" style="clip-path:${rough(201, 2)}"></div>` +
+      `<button class="record" type="button" aria-label="Play ${s.title}">${svg(120, 120, `<g class="disc"><circle cx="60" cy="60" r="58" fill="#1B2A49"/>${disc}<circle cx="60" cy="60" r="23" fill="#E4614A"/><path d="M60 41v7M60 72v7" stroke="#FFF8E9" stroke-width="4" stroke-linecap="round"/></g>`)}<span class="song-icon" aria-hidden="true"></span></button>` +
+      `<div class="song-words"><h2>${s.title}</h2><p>${s.note}</p><div class="song-bar"><input type="range" min="0" max="1000" value="0" aria-label="Place in the song"><span class="song-time"></span></div></div><audio preload="none"></audio></div>`;
+    box.hidden = false;
+    const a = box.querySelector("audio"), b = box.querySelector(".record"), bar = box.querySelector("input"), time = box.querySelector(".song-time"); let dragging = false;
+    const clock = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+    const paint = () => { const on = !a.paused; box.classList.toggle("playing", on); b.setAttribute("aria-label", `${on ? "Pause" : "Play"} ${s.title}`); if (!dragging && a.duration) bar.value = a.currentTime / a.duration * 1000; time.textContent = a.currentTime ? clock(a.currentTime) : ""; };
+    a.src = s.file;
+    b.addEventListener("click", () => { if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => say("The record skipped. Tap it again.")); } else a.pause(); });
+    bar.addEventListener("input", () => { dragging = true; if (a.duration) time.textContent = clock(bar.value / 1000 * a.duration); });
+    bar.addEventListener("change", () => { dragging = false; if (a.duration) a.currentTime = bar.value / 1000 * a.duration; });
+    ["play", "pause", "ended", "timeupdate"].forEach((e) => a.addEventListener(e, paint));
+    // one thing at a time: a video stops the song, and the song stops a video
+    document.addEventListener("play", (e) => document.querySelectorAll("audio, video").forEach((m) => { if (m !== e.target && !m.paused) m.pause(); }), true);
   }
 
   function scrollToDoor(d, delay, jump) {
@@ -693,6 +721,7 @@
     $("bouncer").innerHTML = thirtyThree();
     $("toast-33").innerHTML = thirtyThree({ body: false });
     buildStreet();
+    buildSong();
     restOffscreen();
     refresh();
     document.documentElement.classList.add("ready");

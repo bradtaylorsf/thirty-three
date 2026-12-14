@@ -66,6 +66,24 @@ h1 span { display: block; text-shadow: 0 2px 0 var(--paper), 0 4px 1px rgba(var(
 .tile b { display: block; font-size: 34px; line-height: 1; font-weight: 700; color: var(--coral); font-variant-numeric: tabular-nums; }
 .tile small { font-size: 13px; font-weight: 600; }
 
+/* ---------- the song ---------- */
+.song { position: relative; z-index: 4; background: var(--teal-dk) var(--grain); padding: 24px 18px 56px; }
+.song[hidden] { display: none; }
+.song-card { display: flex; align-items: center; gap: 14px; max-width: 424px; margin: 0 auto; padding: 14px 16px 14px 14px; transform: rotate(-.5deg); }
+.record { flex: 0 0 96px; width: 96px; height: 96px; border-radius: 50%; box-shadow: var(--low); }
+.song-card > .record { position: relative; }
+.record:focus-visible { border-radius: 50%; }
+.record svg { width: 100%; height: 100%; }
+.disc { transform-origin: 60px 60px; }
+.song-icon { position: absolute; left: 50%; top: 50%; width: 18px; height: 20px; margin: -10px 0 0 -7px; background: var(--paper); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.playing .song-icon { margin-left: -9px; clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%); }
+.song-words { flex: 1; min-width: 0; }
+.song-words h2 { font-size: 21px; line-height: 1.1; font-weight: 700; color: var(--coral-dk); text-wrap: balance; }
+.song-words p { font-size: 15px; line-height: 1.2; margin-top: 3px; text-wrap: balance; }
+.song-bar { display: flex; align-items: center; gap: 8px; }
+.song-bar input { flex: 1; min-width: 0; height: 32px; margin: 0; accent-color: var(--teal-dk); touch-action: pan-y; }
+.song-time { min-width: 34px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* ---------- street ---------- */
 .street { list-style: none; padding: 0; position: relative; z-index: 4; }
 .stop { position: relative; background: var(--band) var(--grain); padding: 34px 18px 62px; }
@@ -179,6 +197,8 @@ h1 span { display: block; text-shadow: 0 2px 0 var(--paper), 0 4px 1px rgba(var(
   .full33 .torso { transform-origin: 68px 110px; animation: bob 1.9s steps(11) infinite alternate; }
   .full33 .clip { transform-origin: 121px 82px; animation: tap 2.4s steps(14) infinite alternate; }
   .palm { transform-origin: 2px 70px; animation: tap 1.6s steps(10) infinite alternate; }
+  .disc { animation: spin 3.6s steps(43) infinite linear paused; }
+  .playing .disc { animation-play-state: running; }
   .eye { animation: blink 4.6s step-end infinite; }
   .peep { animation: peep 5s steps(1) infinite; }
   .b2 { animation: brow 5.2s steps(1) infinite; }

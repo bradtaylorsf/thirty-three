@@ -14,6 +14,22 @@ window.CONFIG = {
   // SHA-256 of the private preview word (the word itself is not in this repo)
   preview_hash: "a61e285ee26fa311355b97a3d0c48c38259c28606a38320591ac6eff2a564e6a",
 
+  // THE SWITCH. true: doors 40, "Fine. FORTY." and "From Bradley" stay shut, with no date and no countdown.
+  // On the day: set it to false (and follow "Open the saved doors" in README.md). 40 then opens as before,
+  // and the last two open with the code 40.
+  held: true,
+  held_doors: [7, 8, 9],
+  hold_sign: "Saved for when we're together.",
+  hold_date: "When we're together",
+  hold_lines: ["Not yet. Some things you open in person.", "No countdown on this one. It opens when Bradley walks in.", "Bradley has this one. I have a clipboard."],
+
+  // The song at the top of the page. To take it off, set song to null.
+  song: {
+    title: "Forty Walks In Anyway",
+    note: "Your birthday song. 33 objects to the title.",
+    file: "audio/forty-walks-in-anyway.m4a",
+  },
+
   // To add a video: save it with the exact name in `file`, and its picture with the name in `poster`.
   videos: [
     {
@@ -69,22 +85,22 @@ window.CONFIG = {
       n: 7, number_label: "40", title: "40 Knocks",
       teaser: "33 has turned off the lights and is pretending nobody's home.",
       unlock_date: "2026-12-19", needs_code: false,
-      file: "videos/40-tx2xf9ef.mp4",
-      poster: "posters/40-tx2xf9ef.jpg",
+      file: "videos/40-ba75e9a8.mp4",
+      poster: "posters/40-ba75e9a8.jpg",
     },
     {
       n: 8, number_label: "!!", title: "Fine. FORTY.",
       teaser: "33 would like to make a statement.",
       unlock_date: "2026-12-19", needs_code: true,
-      file: "videos/finale-d3znhmyw.mp4",
-      poster: "posters/finale-d3znhmyw.jpg",
+      file: "videos/finale-4bc896c1.mp4",
+      poster: "posters/finale-4bc896c1.jpg",
     },
     {
       n: 9, number_label: "♥", title: "From Bradley",
       teaser: "No riddle on this one.",
       unlock_date: "2026-12-19", needs_code: true,
-      file: "videos/from-brad-rmbnk9jc.mp4",
-      poster: "posters/from-brad-rmbnk9jc.jpg",
+      file: "videos/from-bradley-3568f047.mp4",
+      poster: "posters/from-bradley-3568f047.jpg",
     },
   ],
 
