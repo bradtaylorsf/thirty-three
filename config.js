@@ -20,7 +20,7 @@ window.CONFIG = {
       n: 0, number_label: "33", title: "33 Holds the Door",
       teaser: "A very small bouncer would like to see some ID.",
       unlock_date: "2026-12-13", needs_code: false,
-      file: "videos/33-a799305a.mp4",
+      file: "videos/33-k7w2mq9d.mp4",
       poster: "posters/33-cs29686u.jpg",
     },
     {
