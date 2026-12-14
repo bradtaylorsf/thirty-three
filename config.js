@@ -27,7 +27,7 @@ window.CONFIG = {
       n: 1, number_label: "34", title: "34 Knocks",
       teaser: "Someone is knocking. They seem nervous. They should be.",
       unlock_date: "2026-12-13", needs_code: false,
-      file: "videos/34-109a1fdd.mp4",
+      file: "videos/34-x4h8tz3n.mp4",
       poster: "posters/34-nahu4cq6.jpg",
     },
     {
