@@ -651,18 +651,42 @@
     }, delay);
   }
 
+  async function matches(text, hash) {
+    if (!(window.crypto && crypto.subtle)) return false;
+    try {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("") === hash;
+    } catch (e) { return false; }
+  }
   async function isPreview() {
     const word = new URLSearchParams(location.search).get("peek");
-    if (!word || !(window.crypto && crypto.subtle)) return false;
-    try {
-      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(word));
-      return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("") === C.preview_hash;
-    } catch (e) { return false; }
+    return !!word && matches(word, C.preview_hash);
+  }
+
+  /** The password for the whole page. Asked once, then this phone remembers. */
+  async function gate() {
+    if (preview || !C.password_hash || memory.data.pass === C.password_hash) return;
+    const form = $("gate-form"), input = $("gate-word"), says = $("gate-say"); let tries = 0;
+    $("gate-33").innerHTML = thirtyThree();
+    $("gate-hint").textContent = C.password_hint;
+    $("gate").classList.add("ask");
+    await new Promise((done) => form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const word = input.value.replace(/[^a-z0-9]/gi, "").toUpperCase();
+      if (!word) return input.focus();
+      if (await matches("thirty-three:" + word, C.password_hash)) { memory.data.pass = C.password_hash; memory.save(); input.blur(); return done(); }
+      says.textContent = C.password_wrong[tries++ % C.password_wrong.length];
+      jolt(form); input.select();
+    }));
+    window.scrollTo(0, 0);
   }
 
   async function start() {
     preview = await isPreview();
     memory.load();
+    await gate();
+    document.body.classList.remove("gated");
+    $("gate").remove();
     if (preview) document.body.insertAdjacentHTML("beforeend", `<div class="ribbon">PREVIEW</div>`);
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     drawLights();

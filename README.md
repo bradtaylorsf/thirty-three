@@ -12,6 +12,11 @@ No build step: plain HTML, CSS and JavaScript.
 
 Until a video is there, its door says "Still being animated."
 
+## Password
+
+The page asks for a password once, then remembers it on that phone. The hint and a hash of the word are in `config.js`.
+It keeps casual visitors out. It isn't real security: this repository and its files are public.
+
 ## Change something
 
 Dates, opening hour, titles, teasers and everything 33 says are in `config.js`.

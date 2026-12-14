@@ -9,9 +9,21 @@
 <title>Happy Birthday Week, Ilana</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBF1DE'/%3E%3Cg fill='none' stroke='%23E4614A' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 18q10-9 17 0 5 11-9 13 16 1 11 13-8 10-20 1M36 18q10-9 17 0 5 11-9 13 16 1 11 13-8 10-20 1'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
-<body>
+<body class="gated">
+<section class="gate" id="gate" aria-labelledby="gate-ask">
+  <div class="gate-33" id="gate-33" aria-hidden="true"></div>
+  <form class="sheet gate-card" id="gate-form" autocomplete="off">
+    <div class="cutout"></div>
+    <h2 id="gate-ask">What's the password?</h2>
+    <p class="gate-hint" id="gate-hint"></p>
+    <input id="gate-word" type="text" aria-label="Password" aria-describedby="gate-hint" maxlength="20" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <button type="submit">Let me in</button>
+    <p class="gate-say" id="gate-say" role="status" aria-live="polite"></p>
+  </form>
+  <noscript><p class="noscript">33 needs JavaScript turned on to work the door.</p></noscript>
+</section>
 <header class="hero" id="top">
   <div class="lights" id="lights" aria-hidden="true"></div>
   <h1>
@@ -43,7 +55,7 @@
 </div>
 <p class="sr" id="live" role="status" aria-live="polite"></p>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

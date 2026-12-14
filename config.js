@@ -5,6 +5,12 @@ window.CONFIG = {
 
   code: "40",
 
+  // The password for the whole page (capitals and spaces don't matter). The word itself isn't stored here,
+  // only SHA-256 of "thirty-three:" + the word in capitals. To turn the password off, set password_hash to "".
+  password_hash: "412d41334057f037eb7fd51a006bf5f3e313cf824370550f4634a6a0b0f9dbea",
+  password_hint: "Hint: the initials of the place we met.",
+  password_wrong: ["Nope. I'm writing that down.", "That's not it. I have all day.", "Wrong. Lovely guess, though.", "Still no. Read the hint. It's romantic."],
+
   // SHA-256 of the private preview word (the word itself is not in this repo)
   preview_hash: "a61e285ee26fa311355b97a3d0c48c38259c28606a38320591ac6eff2a564e6a",
 
